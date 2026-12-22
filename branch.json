@@ -1,0 +1,24 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/caddy-keeps-its-token-file-private",
+  "log": "sluice/log@1",
+  "base": "19e7101d71599f0df7052ec1aab720f2ff794531",
+  "verified": true,
+  "covered_by": {
+    "at": "19e7101d71599f0df7052ec1aab720f2ff794531",
+    "result": "passed",
+    "ran": 1,
+    "replayed": 0
+  },
+  "window": 4,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "19e7101d71599f0df7052ec1aab720f2ff794531",
+  "made_from": "main",
+  "kept": "2026-12-22T05:38:38Z"
+}

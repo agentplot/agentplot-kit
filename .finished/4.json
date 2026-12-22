@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 4,
+  "branch": "bolt/caddy-keeps-its-token-file-private",
+  "head": "447250dc72eb907cdac47a33c4cbcf94212adb29",
+  "from": {
+    "agent": "change/caddys-token-file-is-private",
+    "worktree": "change/caddys-token-file-is-private",
+    "path": "/Users/chuck/.local/share/flume/places/4964e714621a/change--caddys-token-file-is-private",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-22T05:34:30Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "ff036c0741ec5ab14d3d7476555d8e8fa5fc0176",
+    "on": "c538f1aa25c0a99f91d112310cca3b2f959dcb93",
+    "submissions": [
+      4
+    ]
+  },
+  "result": "passed",
+  "landed_as": "19e7101d71599f0df7052ec1aab720f2ff794531",
+  "drive": "5e760e8b-ab71-894e-8438-e88047fa9b27",
+  "under_test_ms": 236000,
+  "span": "00-c2657679d961d77d7079845598aa7450-dc0380c901f9bac2-01"
+}
