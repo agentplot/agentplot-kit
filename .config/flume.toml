@@ -1,0 +1,4 @@
+[profiles]
+place = "git-worktree"
+change = "openspec"
+merge_queue = "sluice"
