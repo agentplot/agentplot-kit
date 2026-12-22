@@ -8,8 +8,15 @@
 runner = "command"
 command = "nix flake check"
 
+# The one signer whose runs the gates count: deneb, where the sessions run
+# and submit, signing as sessions with its own key. sluice refuses a branch
+# that takes pull requests where the policy names no signer.
+[signers.sessions]
+ssh = "deneb ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGx/Ip3yodP/Rg3DdMAjJXoYuBmMxTLpPrka3ei69M/ sluice deneb"
+
 [branches."bolt/*"]
 required = ["nix flake check"]
+trust = ["sessions"]
 parallel = 4
 batch = false
 flaky = "fail"
@@ -18,6 +25,7 @@ remote = "origin"
 
 [branches.main]
 required = ["nix flake check"]
+trust = ["sessions"]
 parallel = 2
 batch = false
 flaky = "fail"
