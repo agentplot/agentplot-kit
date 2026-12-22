@@ -35,7 +35,9 @@ in
     };
 
     # Oneshot service creates the env file BEFORE caddy starts
-    # (systemd loads EnvironmentFile before ExecStartPre, so preStart is too late)
+    # (systemd loads EnvironmentFile before ExecStartPre, so preStart is too late).
+    # UMask makes the file private to root from its creation; removing the old file
+    # first keeps the token out of a readable one left by an earlier version.
     systemd.services.caddy-env = {
       description = "Generate Caddy Cloudflare environment";
       before = [ "caddy.service" ];
@@ -43,8 +45,10 @@ in
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
+        UMask = "0077";
       };
       script = ''
+        rm -f /run/caddy-cloudflare.env
         printf 'CLOUDFLARE_API_TOKEN=%s\n' "$(cat ${tokenPath})" > /run/caddy-cloudflare.env
       '';
     };
