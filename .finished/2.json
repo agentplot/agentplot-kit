@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 2,
+  "branch": "bolt/caddy-takes-new-cloudflare-tokens",
+  "head": "7fd247c2539dc8cedaa2dee5893e8c066dd68455",
+  "from": {
+    "agent": "chore/caddys-cloudflare-plugin-is-v0-2-4",
+    "worktree": "chore/caddys-cloudflare-plugin-is-v0-2-4",
+    "path": "/Users/chuck/.local/share/flume/places/4964e714621a/chore--caddys-cloudflare-plugin-is-v0-2-4",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-22T04:45:05Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "0a6e64ce42a86df95297155966f695b3bce8f782",
+    "on": "ee874c62ed34f4bd6d46ecc0dbdfd085713b96f3",
+    "submissions": [
+      2
+    ]
+  },
+  "result": "passed",
+  "landed_as": "fae2b36246f7418ad324c4c266c12a4d2f35283d",
+  "drive": "5e760e8b-ab71-894e-8438-e88047fa9b27",
+  "under_test_ms": 51000,
+  "span": "00-66e0588b349a0e686be951127a62a775-fe033c8ff348bad3-01"
+}
