@@ -1,10 +1,12 @@
+## Purpose
+
+The wrapper skills that accompany UXC-projectable capabilities: what each service must ship, the recipe that authors them, and the checks that keep them valid and current.
+
+## Requirements
+
 ### Requirement: Every UXC-projectable capability requires a committed wrapper skill
 
 `mkClientTooling` SHALL fail evaluation if a service declares any UXC-projectable capability (`mcp` or `openapi`) but does NOT ship a wrapper-skill directory for that protocol. The directory MUST contain `SKILL.md`, `agents/openai.yaml`, `references/usage-patterns.md`, and `scripts/validate.sh`.
-
-The wrapper-skill location SHALL be either:
-- A conventional path (e.g., `services/<serviceName>/skills/<protocol>/`) auto-discovered by `mkClientTooling`, OR
-- An explicit `endpoint.skill = ./path/to/skill-dir` capability field
 
 #### Scenario: Service ships UXC capability without skill
 
@@ -16,20 +18,34 @@ The wrapper-skill location SHALL be either:
 - **WHEN** a service declares `capabilities.openapi = { ... }` and ships `services/<svc>/skills/openapi/` containing the four required files
 - **THEN** evaluation SHALL succeed and the skill directory SHALL flow through the existing `capabilities.skills` plumbing for client projection
 
+### Requirement: Wrapper-skill location
+
+The wrapper-skill location SHALL be either:
+- A conventional path (e.g., `services/<serviceName>/skills/<protocol>/`) auto-discovered by `mkClientTooling`, OR
+- An explicit `endpoint.skill = ./path/to/skill-dir` capability field
+
+#### Scenario: Explicit skill directory
+
+- **WHEN** a service sets `openapi.skill = ./path/to/skill-dir`
+- **THEN** `mkClientTooling` SHALL use that directory as the wrapper skill for the `openapi` protocol
+
+### Requirement: Flake exposes the `author-skill` recipe
+
+`agentplot-kit`'s flake SHALL expose `apps.<system>.author-skill` invokable as `nix run .#author-skill -- <serviceName> <protocol>`.
+
+#### Scenario: Recipe available in flake outputs
+
+- **WHEN** `agentplot-kit`'s flake is evaluated
+- **THEN** `apps.<system>.author-skill` SHALL be present in the outputs
+
 ### Requirement: `apps.author-skill` recipe LLM-authors wrapper skills at service-author time
 
-`agentplot-kit`'s flake SHALL expose `apps.<system>.author-skill` invokable as `nix run .#author-skill -- <serviceName> <protocol>`. The recipe SHALL:
+The recipe SHALL:
 
 1. Extract `{ host, linkName, authType, schemaSource }` from the service's capability declaration via `nix eval`
 2. Resolve `schemaSource` to readable content (file path or URL)
 3. Spawn `claude --print` (or equivalent SDK call) with the vendored `uxc-skill-creator` skill loaded and the capability context as input
 4. Capture LLM output to `services/<serviceName>/skills/<protocol>/`
-5. Run `scripts/validate.sh` against the output
-6. On validation failure, re-prompt with errors and retry up to 3 times
-7. On success, write a `.source-spec-hash` sidecar containing `sha256(spec content)`
-8. On exhausted retries, leave artifacts in place and exit non-zero with diagnostics
-
-The recipe SHALL require `ANTHROPIC_API_KEY` in environment; absent that, exit early with a clear error.
 
 #### Scenario: Recipe authors a new skill successfully
 
@@ -38,12 +54,25 @@ The recipe SHALL require `ANTHROPIC_API_KEY` in environment; absent that, exit e
 - **AND** running `services/atomic/skills/openapi/scripts/validate.sh` SHALL exit 0
 - **AND** `services/atomic/skills/openapi/.source-spec-hash` SHALL contain the SHA-256 of `services/atomic/openapi.json`
 
+### Requirement: `author-skill` recipe validates what it authors
+
+After it captures the LLM output, the recipe SHALL:
+
+1. Run `scripts/validate.sh` against the output
+2. On validation failure, re-prompt with errors and retry up to 3 times
+3. On success, write a `.source-spec-hash` sidecar containing `sha256(spec content)`
+4. On exhausted retries, leave artifacts in place and exit non-zero with diagnostics
+
 #### Scenario: Recipe retries on validation failure
 
 - **WHEN** the LLM emits output that fails `scripts/validate.sh` on the first attempt (e.g., missing `command -v <link_name>` line)
 - **THEN** the recipe SHALL re-invoke claude with the validation error as additional context
 - **AND** SHALL accept output that passes validation on attempts 2 or 3
 - **AND** SHALL exit non-zero with diagnostics if attempt 3 still fails
+
+### Requirement: `author-skill` recipe requires an API key
+
+The recipe SHALL require `ANTHROPIC_API_KEY` in environment; absent that, exit early with a clear error.
 
 #### Scenario: Recipe missing API key
 
@@ -66,8 +95,6 @@ The vendored copy SHALL track an upstream version recorded in flake.lock (or equ
 
 Every committed wrapper skill SHALL include a `.source-spec-hash` file containing the SHA-256 of the spec content used at last regeneration. `nix flake check` SHALL include a check that recomputes the current spec's SHA-256 and fails if it does not match the sidecar.
 
-For URL-sourced specs, the check SHALL fetch the URL at check time and hash the response. For MCP services without a formal spec, the sidecar SHALL hash a committed fixture file (`<skill-dir>/fixtures/help-output.txt` or similar) capturing `uxc <host> -h` output.
-
 #### Scenario: Spec changed without skill regen
 
 - **WHEN** a contributor modifies `services/atomic/openapi.json` and commits without re-running the recipe
@@ -77,6 +104,20 @@ For URL-sourced specs, the check SHALL fetch the URL at check time and hash the 
 
 - **WHEN** a contributor modifies `services/atomic/openapi.json`, runs the recipe, and commits both
 - **THEN** `nix flake check` SHALL pass
+
+### Requirement: Hashed content for specs without a committed file
+
+For URL-sourced specs, the `nix flake check` drift check SHALL fetch the URL at check time and hash the response. For MCP services without a formal spec, the sidecar SHALL hash a committed fixture file (`<skill-dir>/fixtures/help-output.txt` or similar) capturing `uxc <host> -h` output.
+
+#### Scenario: URL-sourced spec
+
+- **WHEN** a wrapper skill's spec is sourced from a URL
+- **THEN** the check SHALL fetch the URL at check time and compare the SHA-256 of the response with the sidecar
+
+#### Scenario: MCP service without a formal spec
+
+- **WHEN** a wrapper skill is for an MCP service without a formal spec
+- **THEN** the sidecar SHALL hold the SHA-256 of the committed fixture file that captures `uxc <host> -h` output
 
 ### Requirement: `scripts/validate.sh` enforces uxc-skill-creator's hard rules at build time
 

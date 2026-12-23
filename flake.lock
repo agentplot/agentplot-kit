@@ -77,10 +77,68 @@
         "type": "github"
       }
     },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1767640445,
+        "narHash": "sha256-UWYqmD7JFBEDBHWYcqE6s6c77pWdcU/i+bwD6XxMb8A=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "9f0c42f8bc7151b8e7e5840fb3bd454ad850d8c5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "openspec": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_2"
+      },
+      "locked": {
+        "lastModified": 1797878023,
+        "narHash": "sha256-8NqT51nH2r5XysVEsJUJFeW+/+nlqauX9SqWtlJqGG8=",
+        "owner": "Fission-AI",
+        "repo": "OpenSpec",
+        "rev": "4f28a56a994ddbcdd647c1639036ab8c8b6d62a6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Fission-AI",
+        "ref": "v2.4.2",
+        "repo": "OpenSpec",
+        "type": "github"
+      }
+    },
+    "plugin-openspec": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797954081,
+        "narHash": "sha256-KHOnaUekBA7VJnCX0SQhegYyPZawC5PWbxii0ob0p2o=",
+        "owner": "boomdrivedev",
+        "repo": "plugin-openspec",
+        "rev": "08811af81e77344b3cdb048d20b87f88883f6a35",
+        "type": "github"
+      },
+      "original": {
+        "owner": "boomdrivedev",
+        "ref": "v0.1.0",
+        "repo": "plugin-openspec",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "nix-claude-plugins": "nix-claude-plugins",
         "nixpkgs": "nixpkgs",
+        "openspec": "openspec",
+        "plugin-openspec": "plugin-openspec",
         "uxc-skill-creator-src": "uxc-skill-creator-src"
       }
     },

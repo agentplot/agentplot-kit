@@ -12,9 +12,15 @@
     url = "github:holon-run/uxc";
     flake = false;
   };
+  # check-openspec, and the OpenSpec release it runs: the one the agents run.
+  inputs.plugin-openspec = {
+    url = "github:boomdrivedev/plugin-openspec/v0.1.0";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  inputs.openspec.url = "github:Fission-AI/OpenSpec/v2.4.2";
 
   outputs =
-    { self, nixpkgs, nix-claude-plugins, uxc-skill-creator-src }:
+    { self, nixpkgs, nix-claude-plugins, uxc-skill-creator-src, plugin-openspec, openspec }:
     let
       supportedSystems = [
         "x86_64-linux"
@@ -78,6 +84,16 @@
         {
           uxc-wrapper-skills = uxcChecks.wrapper-skills;
           uxc-spec-hash = uxcChecks.spec-hash;
+        }
+        # The specs and open changes under openspec/. plugin-openspec has no
+        # program for x86_64-darwin.
+        // nixpkgs.lib.optionalAttrs (system != "x86_64-darwin") {
+          openspec = (pkgsFor system).runCommand "openspec" {
+            nativeBuildInputs = [
+              plugin-openspec.packages.${system}.check-openspec
+              openspec.packages.${system}.default
+            ];
+          } "check-openspec ${self} | tee $out";
         });
 
       # Service-specific packages (linkding-cli, paperless-cli) have moved to

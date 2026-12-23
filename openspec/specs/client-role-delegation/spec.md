@@ -4,8 +4,8 @@ Per-client delegation from clanService client roles to downstream Home Manager p
 
 ## Requirements
 
-### Requirement: Delegation to programs.claude-code
-When `claude-code.skill.enabled = true` for a client, the generated HM module SHALL set `programs.claude-code.skills.<client-name>` to a per-client SKILL.md generated via `pkgs.writeText` with the client's CLI name substituted. When `claude-code.mcp.enabled = true`, it SHALL set `programs.claude-code.mcpServers.<client-name>` with the linkding MCP server configuration including the base URL and API token file path. When `claude-code.profiles.<profile>.mcp.enabled = true`, it SHALL set `programs.claude-code.profiles.<profile>.mcpServers.<client-name>`.
+### Requirement: Delegation of skills to programs.claude-code
+When `claude-code.skill.enabled = true` for a client, the generated HM module SHALL set `programs.claude-code.skills.<client-name>` to a per-client SKILL.md generated via `pkgs.writeText` with the client's CLI name substituted.
 
 #### Scenario: Skill installed to default Claude config
 - **WHEN** client "linkding" has `claude-code.skill.enabled = true`
@@ -14,6 +14,9 @@ When `claude-code.skill.enabled = true` for a client, the generated HM module SH
 #### Scenario: Skill with different CLI name
 - **WHEN** client "linkding-biz" has `claude-code.skill.enabled = true` and `name = "linkding-biz"`
 - **THEN** `programs.claude-code.skills.linkding-biz` SHALL point to a generated SKILL.md referencing the `linkding-biz` CLI name
+
+### Requirement: Delegation of MCP servers to programs.claude-code
+When `claude-code.mcp.enabled = true`, the generated HM module SHALL set `programs.claude-code.mcpServers.<client-name>` with the linkding MCP server configuration including the base URL and API token file path. When `claude-code.profiles.<profile>.mcp.enabled = true`, it SHALL set `programs.claude-code.profiles.<profile>.mcpServers.<client-name>`.
 
 #### Scenario: MCP added to specific Claude profile
 - **WHEN** client "linkding-biz" has `claude-code.profiles.business.mcp.enabled = true`
