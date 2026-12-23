@@ -1,18 +1,31 @@
+## Purpose
+
+The `programs.uxc` home-manager module, which writes UXC's credentials, bindings and link shims from declared options.
+
+## Requirements
+
 ### Requirement: `programs.uxc` home-manager module owns UXC on-disk state
 
 `agentplot-kit` SHALL provide a home-manager module at `modules/home-manager/uxc.nix` exposing `programs.uxc.*` options. When enabled, the module SHALL declaratively write `~/.uxc/credentials.json`, `~/.uxc/auth_bindings.json`, and link shim executables on the client's HM profile.
-
-Module options:
-- `programs.uxc.enable`: bool, default `false`
-- `programs.uxc.credentials`: attrset of credential definitions, keyed by credential id
-- `programs.uxc.bindings`: list of binding entries
-- `programs.uxc.links`: attrset of link definitions, keyed by link name; each value has `host`, optional `schemaUrl`, optional `injectEnv` (attrset of env vars to set before invoking `uxc`)
 
 #### Scenario: Module enabled with credentials, bindings, and links
 
 - **WHEN** `programs.uxc.enable = true`, `programs.uxc.credentials` has one credential, `programs.uxc.bindings` has one binding, and `programs.uxc.links` has one link
 - **THEN** HM activation SHALL write `~/.uxc/credentials.json`, `~/.uxc/auth_bindings.json`, and place the link shim on `$PATH`
 - **AND** the JSON files SHALL parse and contain the declared content
+
+### Requirement: Options of the `programs.uxc` module
+
+The module SHALL provide these options:
+- `programs.uxc.enable`: bool, default `false`
+- `programs.uxc.credentials`: attrset of credential definitions, keyed by credential id
+- `programs.uxc.bindings`: list of binding entries
+- `programs.uxc.links`: attrset of link definitions, keyed by link name; each value has `host`, optional `schemaUrl`, optional `injectEnv` (attrset of env vars to set before invoking `uxc`)
+
+#### Scenario: Module left at its default
+
+- **WHEN** a home-manager configuration imports the module and does not set `programs.uxc.enable`
+- **THEN** `programs.uxc.enable` SHALL be `false`
 
 ### Requirement: Service-projected and consumer-declared entries merge on the same options
 

@@ -1,6 +1,21 @@
+## Purpose
+
+The `op` secret mode of `mkClientTooling`: how a service declares a secret by its 1Password reference, and how that secret reaches UXC without a vars generator or a file path.
+
+## Requirements
+
 ### Requirement: `op` secret mode references a 1Password path
 
 `mkClientTooling` SHALL accept `mode = "op"` as a fourth secret mode (alongside `prompted`, `generated`, `shared`). An `op`-mode secret references a 1Password item path that UXC resolves at call time by shelling out to the `op` CLI.
+
+#### Scenario: op-mode secret declaration
+
+- **WHEN** a service declares `secret = [ { name = "atomic-token"; mode = "op"; reference = "op://Personal/Atomic/token"; } ]`
+- **THEN** `mkClientTooling` SHALL accept the declaration without error
+- **AND** no clan vars generator SHALL be created for this secret
+- **AND** `opSecrets."atomic-token"` SHALL equal `"op://Personal/Atomic/token"`
+
+### Requirement: `op` secret declaration fields
 
 An `op`-mode secret declaration MUST include:
 - `name`: identifier (used as key in `opSecrets`)
@@ -9,12 +24,11 @@ An `op`-mode secret declaration MUST include:
 
 An `op`-mode secret declaration MUST NOT include `generator` or `file` (those are `shared`-mode fields).
 
-#### Scenario: op-mode secret declaration
+#### Scenario: fields of an op-mode declaration
 
-- **WHEN** a service declares `secret = [ { name = "atomic-token"; mode = "op"; reference = "op://Personal/Atomic/token"; } ]`
-- **THEN** `mkClientTooling` SHALL accept the declaration without error
-- **AND** no clan vars generator SHALL be created for this secret
-- **AND** `opSecrets."atomic-token"` SHALL equal `"op://Personal/Atomic/token"`
+- **WHEN** a service declares an `op`-mode secret
+- **THEN** the declaration SHALL carry `name`, `mode` and `reference`
+- **AND** the declaration SHALL NOT carry `generator` or `file`
 
 ### Requirement: `op` secrets have no `secretPath` entry
 
