@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 7,
+  "branch": "bolt/the-kits-merges-check-its-specs",
+  "head": "43f2be9b86f678ebc1d5d68de08baf97beb60ca1",
+  "from": {
+    "agent": "chore/the-kit-runs-boomdrives-openspec-check",
+    "worktree": "chore/the-kit-runs-boomdrives-openspec-check",
+    "path": "/Users/chuck/.local/share/flume/places/4964e714621a/chore--the-kit-runs-boomdrives-openspec-check",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-23T03:13:44Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "9f83fb39192edecc4582291a82904adfe6dc9e24",
+    "on": "57be9b4a8a866d6ff8f4ff22e82451f0615b1a93",
+    "submissions": [
+      7
+    ]
+  },
+  "result": "passed",
+  "landed_as": "e7dbbb2dca077867fa766b092b17b3dabf20c107",
+  "drive": "5e760e8b-ab71-894e-8438-e88047fa9b27",
+  "under_test_ms": 430000,
+  "span": "00-a65f9be4252a00e4e06ddf0c3dcf9093-8a84abe2c2d98699-01"
+}

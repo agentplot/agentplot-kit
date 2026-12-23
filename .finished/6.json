@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 6,
+  "branch": "bolt/the-kits-merges-check-its-specs",
+  "head": "a4dc691181d7ed98a1a6621530e178c0101394a6",
+  "from": {
+    "agent": "chore/the-kits-specs-are-well-formed",
+    "worktree": "chore/the-kits-specs-are-well-formed",
+    "path": "/Users/chuck/.local/share/flume/places/4964e714621a/chore--the-kits-specs-are-well-formed",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-23T03:08:10Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "169b740f8801d13c26b3abb05e3778d9e4571ddd",
+    "on": "2061d2a1b4f8fd444404d54ec19590e9edf397bd",
+    "submissions": [
+      6
+    ]
+  },
+  "result": "passed",
+  "landed_as": "57be9b4a8a866d6ff8f4ff22e82451f0615b1a93",
+  "drive": "5e760e8b-ab71-894e-8438-e88047fa9b27",
+  "under_test_ms": 68000,
+  "span": "00-3fad8aa01b16c8edae799db97b4e912f-9080134544cc5c93-01"
+}
