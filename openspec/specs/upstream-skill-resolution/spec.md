@@ -1,4 +1,8 @@
-## ADDED Requirements
+## Purpose
+
+How `mkClientTooling` and `lib.mkUpstreamSkills` resolve skill directories, including those in upstream source trees, and deliver them to each downstream target.
+
+## Requirements
 
 ### Requirement: Skill directory as canonical unit
 mkClientTooling SHALL accept skill directories (paths to directories containing SKILL.md) in `capabilities.skills` in addition to direct SKILL.md file paths. A skill directory MUST contain a file named `SKILL.md` at its root. Sibling files and subdirectories within the skill directory are preserved for directory-aware downstream targets.

@@ -1,3 +1,9 @@
+## Purpose
+
+How a service declares the endpoints that UXC can call, and how `mkClientTooling` projects each endpoint into UXC credentials, bindings and link shims for a client.
+
+## Requirements
+
 ### Requirement: Services declare OpenAPI endpoints via `openapi` capability
 
 `mkClientTooling` SHALL accept an `openapi` capability on the `capabilities` attribute that declares an OpenAPI 3.1 endpoint consumable by UXC.
@@ -6,12 +12,6 @@ An `openapi` declaration MUST include:
 - `host`: hostname as a string (e.g., `"atomic.swancloud.net"`) OR a function `clientSettings -> string`
 - `schemaSource`: an attrset of type `{ type = "static" | "derivation" | "url"; ... }`
 - `auth`: an attrset `{ secret = "<name-from-secret-capability>"; type = "bearer" | "api_key"; }`
-
-An `openapi` declaration MAY include:
-- `pathPrefix`: base path for the API as a string OR a function `clientSettings -> string` (default `"/"`)
-- `scheme`: `"http"` or `"https"`, as a string OR function (default `"https"`)
-- `linkName`: override for the default link shim name (default `"<serviceName>-openapi-cli"`)
-- `priority`: binding priority (default `100`)
 
 #### Scenario: OpenAPI capability with static schema source
 
@@ -29,6 +29,21 @@ An `openapi` declaration MAY include:
 
 - **WHEN** a service declares `schemaSource = { type = "url"; url = "https://api.example.com/openapi.json"; }`
 - **THEN** the link shim SHALL reference the URL verbatim in `--schema-url` (no local caching by agentplot-kit)
+
+### Requirement: Optional fields of an `openapi` declaration
+
+An `openapi` declaration MAY include:
+- `pathPrefix`: base path for the API as a string OR a function `clientSettings -> string` (default `"/"`)
+- `scheme`: `"http"` or `"https"`, as a string OR function (default `"https"`)
+- `linkName`: override for the default link shim name (default `"<serviceName>-openapi-cli"`)
+- `priority`: binding priority (default `100`)
+
+Where a declaration omits one of these fields, `mkClientTooling` SHALL use its default.
+
+#### Scenario: Optional fields omitted
+
+- **WHEN** a service declares an `openapi` capability without `pathPrefix`, `scheme`, `linkName` or `priority`
+- **THEN** the endpoint SHALL have path prefix `"/"`, scheme `"https"`, link name `"<serviceName>-openapi-cli"` and binding priority `100`
 
 ### Requirement: OpenAPI endpoint projects to a UXC binding
 

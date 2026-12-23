@@ -1,3 +1,9 @@
+## Purpose
+
+The secret declarations of `mkClientTooling`: the `shared` mode that references a server role's existing vars generator, one or many secrets per client, and how their paths reach the CLI and MCP configuration.
+
+## Requirements
+
 ### Requirement: Shared secret mode references existing vars generator
 mkClientTooling SHALL support a `shared` secret mode that resolves to the file path of an existing vars generator created by the server role, without creating a new vars generator.
 
