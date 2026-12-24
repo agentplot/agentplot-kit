@@ -1,86 +1,113 @@
 ## Purpose
 
-Per-client delegation from clanService client roles to downstream Home Manager programs (claude-code, agent-skills, agent-deck, openclaw, claude-tools, and CLI wrappers). Defines how each integration flag maps to specific HM module options.
+What a client role made by `mkClientTooling` hands to each downstream Home Manager program: Claude Code, agent-skills, agent-deck, OpenClaw, and the client's own command. It defines how each enable flag of a client maps to options of those programs. In the scenarios, `bookmarks` is a service, and `personal` and `work` are clients of it. The UXC target has its own specs.
 
 ## Requirements
 
+### Requirement: Keys of a client's entries
+Every entry that a client adds to a downstream program SHALL be keyed by the client's `name` option, which defaults to the client's attribute name. An MCP entry SHALL be keyed `<name>`. A skill entry SHALL be keyed `<service>-<name>` when the service has one skill, and `<service>-<name>-<skill>` when it has more than one.
+
+#### Scenario: Service with one skill
+- **WHEN** service `bookmarks` has one skill and client `work` sets `name = "bookmarks-work"`
+- **THEN** its skill entries SHALL be keyed `bookmarks-bookmarks-work`
+
+#### Scenario: Service with several skills
+- **WHEN** service `bookmarks` has the skills `search` and `import` and client `personal` keeps its default name
+- **THEN** its skill entries SHALL be keyed `bookmarks-personal-search` and `bookmarks-personal-import`
+
+### Requirement: Skill text names the client
+The SKILL.md handed to each skill target SHALL have the frontmatter line `name: <service>` replaced with `name: <name>`, and each `<service>-cli` replaced with `<name>`, where `<name>` is the client's `name`.
+
+#### Scenario: Skill of a renamed client
+- **WHEN** a skill of service `bookmarks` says `name: bookmarks` and runs `bookmarks-cli list`, and a client has `name = "bookmarks-work"`
+- **THEN** the skill delivered for that client SHALL say `name: bookmarks-work` and run `bookmarks-work list`
+
 ### Requirement: Delegation of skills to programs.claude-code
-When `claude-code.skill.enabled = true` for a client, the generated HM module SHALL set `programs.claude-code.skills.<client-name>` to a per-client SKILL.md generated via `pkgs.writeText` with the client's CLI name substituted.
+When `claude-code.skill.enabled = true` for a client, the generated HM module SHALL set one entry of `programs.claude-code.skills` for each skill to a directory that holds the skill's files with the client's SKILL.md. It SHALL set none when the client also has `agent-skills.enabled = true`, since agent-skills then delivers the skill.
 
-#### Scenario: Skill installed to default Claude config
-- **WHEN** client "linkding" has `claude-code.skill.enabled = true`
-- **THEN** `programs.claude-code.skills.linkding` SHALL point to a generated SKILL.md referencing the `linkding` CLI name
+#### Scenario: Skill directory installed
+- **WHEN** client `personal` has `claude-code.skill.enabled = true` and `agent-skills.enabled = false`
+- **THEN** `programs.claude-code.skills.bookmarks-personal` SHALL be a directory with the substituted SKILL.md and the files beside it
 
-#### Scenario: Skill with different CLI name
-- **WHEN** client "linkding-biz" has `claude-code.skill.enabled = true` and `name = "linkding-biz"`
-- **THEN** `programs.claude-code.skills.linkding-biz` SHALL point to a generated SKILL.md referencing the `linkding-biz` CLI name
+#### Scenario: agent-skills takes over
+- **WHEN** client `personal` has both `claude-code.skill.enabled = true` and `agent-skills.enabled = true`
+- **THEN** the client SHALL add no entry to `programs.claude-code.skills`
 
 ### Requirement: Delegation of MCP servers to programs.claude-code
-When `claude-code.mcp.enabled = true`, the generated HM module SHALL set `programs.claude-code.mcpServers.<client-name>` with the linkding MCP server configuration including the base URL and API token file path. When `claude-code.profiles.<profile>.mcp.enabled = true`, it SHALL set `programs.claude-code.profiles.<profile>.mcpServers.<client-name>`.
+When `claude-code.mcp.enabled = true`, the generated HM module SHALL set `programs.claude-code.mcpServers.<name>` to the MCP configuration that the service declares. When `claude-code.profiles.<profile>.mcp.enabled = true`, it SHALL set the same configuration at `programs.claude-code.profiles.<profile>.mcpServers.<name>`.
 
-#### Scenario: MCP added to specific Claude profile
-- **WHEN** client "linkding-biz" has `claude-code.profiles.business.mcp.enabled = true`
-- **THEN** `programs.claude-code.profiles.business.mcpServers.linkding-biz` SHALL contain the MCP server config with the business client's base URL and token path
+#### Scenario: MCP server in one profile only
+- **WHEN** client `work` has `claude-code.profiles.business.mcp.enabled = true` and `claude-code.mcp.enabled = false`
+- **THEN** `programs.claude-code.profiles.business.mcpServers.work` SHALL hold the client's MCP configuration
+- **AND** `programs.claude-code.mcpServers` SHALL have no entry `work`
+
+### Requirement: Delegation of plugins to programs.claude-code
+When a service declares `capabilities.plugins` and a client has `claude-code.plugins.enabled = true`, the generated HM module SHALL enable each declared plugin in `programs.claude-code.enabledPlugins`. When the service also declares `capabilities.mcp` and `claude-code.profiles.<profile>.plugins.enabled = true`, it SHALL enable them in `programs.claude-code.profiles.<profile>.enabledPlugins`.
+
+#### Scenario: Plugin enabled in the default profile
+- **WHEN** a service declares `capabilities.plugins = [ "notes@market" ]` and its client keeps `claude-code.plugins.enabled` at its default
+- **THEN** `programs.claude-code.enabledPlugins."notes@market"` SHALL be true
 
 ### Requirement: Delegation to programs.agent-skills
-When `agent-skills.enabled = true`, the generated HM module SHALL register the agentplot service as a `path`-based source in `programs.agent-skills.sources` and select the client's skill via `programs.agent-skills.skills.explicit.<client-name>`. The explicit skill entry SHALL use the `packages` option to associate the client-specific CLI package and the `transform` function to modify the SKILL.md with the correct CLI package path. It SHALL enable the `targets.claude` target.
+When `agent-skills.enabled = true`, the generated HM module SHALL enable `programs.agent-skills` and its `claude` target, register the service's skill directory as the `path` of the source `agentplot-<service>`, and add one entry of `skills.explicit` for each skill. Each entry SHALL take its skill from that source and substitute the client's name through `transform`. When the service has a CLI or extra packages, the entry SHALL list the client's CLI wrapper and those packages in `packages`.
 
-#### Scenario: Skill distributed via agent-skills with package association
-- **WHEN** client "linkding" has `agent-skills.enabled = true`
-- **THEN** `programs.agent-skills.sources.agentplot-linkding` SHALL use `path` (not `input`) pointing to the service's skills directory
-- **AND** `programs.agent-skills.skills.explicit.linkding` SHALL select the skill with `packages = [ linkding-cli-wrapper ]`
-- **AND** `programs.agent-skills.targets.claude.enable` SHALL be true
+#### Scenario: Skill delivered with its command
+- **WHEN** service `bookmarks` declares a CLI and client `personal` has `agent-skills.enabled = true`
+- **THEN** `programs.agent-skills.sources.agentplot-bookmarks.path` SHALL be the service's skill directory
+- **AND** `programs.agent-skills.skills.explicit.bookmarks-personal` SHALL list the client's CLI wrapper in `packages`
 
-#### Scenario: Renamed skill for second client
-- **WHEN** client "linkding-biz" has `agent-skills.enabled = true` and `name = "linkding-biz"`
-- **THEN** `programs.agent-skills.skills.explicit.linkding-biz` SHALL have `rename = "linkding-biz"` and its own `packages` list with the biz CLI wrapper
+#### Scenario: Service without packages
+- **WHEN** a service declares neither a CLI nor extra packages and its client has `agent-skills.enabled = true`
+- **THEN** the client's entry of `skills.explicit` SHALL set no `packages`
 
 ### Requirement: Delegation to programs.agent-deck
-When `agent-deck.mcp.enabled = true`, the generated HM module SHALL add an entry to `programs.agent-deck.mcps.<client-name>` with the linkding MCP server connection details.
+When `agent-deck.mcp.enabled = true`, the generated HM module SHALL set `programs.agent-deck.mcps.<name>` to the client's MCP configuration. When `agent-deck.skill.enabled = true`, it SHALL set one entry of `programs.agent-deck.skillSources` for each skill to the directory with the client's SKILL.md.
 
-#### Scenario: Agent-deck MCP entry added
-- **WHEN** client "linkding" has `agent-deck.mcp.enabled = true`
-- **THEN** `programs.agent-deck.mcps.linkding` SHALL contain the MCP server configuration
+#### Scenario: Two clients of one service
+- **WHEN** clients `personal` and `work` both have `agent-deck.mcp.enabled = true`
+- **THEN** `programs.agent-deck.mcps` SHALL hold the entries `personal` and `work`, each with its own client's configuration
 
-#### Scenario: Two clients with distinct agent-deck entries
-- **WHEN** clients "linkding" and "linkding-biz" both have `agent-deck.mcp.enabled = true`
-- **THEN** `programs.agent-deck.mcps` SHALL contain both `linkding` and `linkding-biz` entries with distinct configurations
+#### Scenario: Skill in the pool
+- **WHEN** client `personal` has `agent-deck.skill.enabled = true`
+- **THEN** `programs.agent-deck.skillSources.bookmarks-personal` SHALL be a directory with the substituted SKILL.md
 
 ### Requirement: Delegation to programs.openclaw
-When `openclaw.skill.enabled = true`, the generated HM module SHALL append a skill entry to `programs.openclaw.skills` with `mode = "symlink"` or `"inline"` pointing to the co-located skill content, using the client name as the skill name.
+When `openclaw.skill.enabled = true`, the generated HM module SHALL add one entry to `programs.openclaw.skills` for each skill, with `mode = "inline"`, the substituted SKILL.md as its `body`, and the `description` of the skill's frontmatter.
 
 #### Scenario: OpenClaw skill added
-- **WHEN** client "linkding-biz" has `openclaw.skill.enabled = true`
-- **THEN** `programs.openclaw.skills` SHALL contain an entry with `name = "linkding-biz"` and the linkding skill content
-
-### Requirement: Delegation to programs.claude-tools
-When `claude-tools.enabled = true`, the generated HM module SHALL add the appropriate skill or plugin identifier using `programs.claude-tools.skills-installer.skillsByClient` (the `attrsOf` mode) for better module merging, or `programs.claude-tools.claude-plugins.plugins` for marketplace plugins.
-
-#### Scenario: Marketplace skill installed via skillsByClient
-- **WHEN** client "linkding" has `claude-tools.enabled = true`
-- **THEN** `programs.claude-tools.skills-installer.skillsByClient.claude-code` SHALL include the linkding skill identifier
+- **WHEN** client `work` has `openclaw.skill.enabled = true`
+- **THEN** `programs.openclaw.skills` SHALL contain an entry with `name = "bookmarks-work"` and `mode = "inline"`
 
 ### Requirement: Per-client CLI wrapper script
-When `cli.enabled = true`, the generated HM module SHALL add a per-client wrapper script to `home.packages`. Each wrapper SHALL be a `writeShellApplication` that exports `LINKDING_API_TOKEN` (read from the clan vars secret file path) and `LINKDING_BASE_URL` (from settings), then execs the base linkding-cli. The wrapper binary name SHALL be the client's `name`.
+When `cli.enabled = true`, the generated HM module SHALL add to `home.packages` a wrapper that exports the environment variables of `capabilities.cli.envVars` and runs the service's CLI with the arguments it is given. The wrapper's name SHALL be the client's `name`, unless the service sets `capabilities.cli.wrapperName`. A file-backed secret SHALL reach `envVars` as the path of its file, through `tokenPath` and `secretPaths`, so that a wrapper can read the secret when it runs.
 
-#### Scenario: Two CLI wrappers with baked-in config
-- **WHEN** clients have `name = "linkding"` and `name = "linkding-biz"` with `cli.enabled = true`
-- **THEN** `home.packages` SHALL contain two distinct wrapper scripts
-- **AND** the `linkding` wrapper SHALL export the personal client's token and URL before exec
-- **AND** the `linkding-biz` wrapper SHALL export the business client's token and URL before exec
+#### Scenario: Two clients on one machine
+- **WHEN** clients `personal` and `work` of a service with a CLI both have `cli.enabled = true`
+- **THEN** `home.packages` SHALL contain a wrapper `personal` and a wrapper `work`, each with its own client's environment
 
-#### Scenario: CLI wrapper reads token from clan vars path
-- **WHEN** a CLI wrapper is executed
-- **THEN** it SHALL read the API token from the file at the clan vars secret path captured in the perInstance closure
-- **AND** it SHALL export `LINKDING_BASE_URL` with the client's configured `base_url`
+#### Scenario: Token read when the command runs
+- **WHEN** a service sets `envVars = client: { TOKEN = "$(cat ${client.tokenPath})"; }` and a user runs the client's wrapper
+- **THEN** the wrapper SHALL read the token from the file at that path in that run
+- **AND** the wrapper's text SHALL hold the path and not the token
+
+### Requirement: Flags exist only for what a service declares
+A client SHALL have the skill flags only when its service has a skill, the MCP flags only when it declares `capabilities.mcp`, the default-profile plugin flag only when it declares `capabilities.plugins`, and the CLI flag only when it declares `capabilities.cli`. `claude-code.skill.enabled`, `claude-code.plugins.enabled` and `cli.enabled` SHALL default to true, and every other flag of these targets to false.
+
+#### Scenario: MCP flag on a service without an MCP server
+- **WHEN** a service declares no `capabilities.mcp` and a client of it sets `claude-code.mcp.enabled = true`
+- **THEN** evaluation SHALL fail, since the option does not exist
+
+#### Scenario: Client with no flag set
+- **WHEN** a service declares a skill, a CLI and an MCP server, and a client sets no flag
+- **THEN** the client SHALL get the Claude Code skill and the CLI wrapper, and no MCP entry
 
 ### Requirement: Enable flags are independent
-Each integration flag SHALL be independently toggleable. Enabling one integration SHALL NOT require or imply enabling any other.
+Enabling one target SHALL NOT enable another. The one flag that changes another's effect is `agent-skills.enabled`, which takes over the delivery of the Claude Code skill.
 
 #### Scenario: CLI only
-- **WHEN** only `cli.enabled = true` and all other flags are false
-- **THEN** only the CLI wrapper SHALL be added to `home.packages` and no other downstream HM modules SHALL be configured
+- **WHEN** a client has `cli.enabled = true` and every other flag false
+- **THEN** the client SHALL add its wrapper to `home.packages` and configure no downstream program
 
 #### Scenario: MCP without skill
-- **WHEN** `claude-code.mcp.enabled = true` but `claude-code.skill.enabled = false`
-- **THEN** `programs.claude-code.mcpServers.<client-name>` SHALL be configured but `programs.claude-code.skills.<client-name>` SHALL NOT be set
+- **WHEN** a client has `claude-code.mcp.enabled = true` and `claude-code.skill.enabled = false`
+- **THEN** `programs.claude-code.mcpServers` SHALL have the client's entry and `programs.claude-code.skills` SHALL have none of the client's
