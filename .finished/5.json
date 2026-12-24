@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 5,
+  "branch": "main",
+  "head": "19e7101d71599f0df7052ec1aab720f2ff794531",
+  "from": {
+    "agent": "bolt/caddy-keeps-its-token-file-private",
+    "worktree": "pull/6",
+    "head": "bolt/caddy-keeps-its-token-file-private"
+  },
+  "submitted": "2026-12-22T05:51:51Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "85fb644d9d17b409e0b53565a988a6071eba1117",
+    "on": "7d1465962807e4d158c2ede0301b1873af282226",
+    "submissions": [
+      5
+    ]
+  },
+  "result": "passed",
+  "landed_as": "2061d2a1b4f8fd444404d54ec19590e9edf397bd",
+  "subject": "bolt/caddy-keeps-its-token-file-private",
+  "under_test_ms": 89000,
+  "span": "00-7030b65172fd0dab6ef6538c04d54c85-09ff12dcd64b06d1-01"
+}

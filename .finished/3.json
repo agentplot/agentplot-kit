@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 3,
+  "branch": "main",
+  "head": "fae2b36246f7418ad324c4c266c12a4d2f35283d",
+  "from": {
+    "agent": "bolt/caddy-takes-new-cloudflare-tokens",
+    "worktree": "pull/5",
+    "head": "bolt/caddy-takes-new-cloudflare-tokens"
+  },
+  "submitted": "2026-12-22T04:55:38Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "c5448ccf79b583322e65d3adfc0dfd111c695f8e",
+    "on": "c538f1aa25c0a99f91d112310cca3b2f959dcb93",
+    "submissions": [
+      3
+    ]
+  },
+  "result": "passed",
+  "landed_as": "7d1465962807e4d158c2ede0301b1873af282226",
+  "subject": "bolt/caddy-takes-new-cloudflare-tokens",
+  "under_test_ms": 183000,
+  "span": "00-d1f59860c9b22a66a799c382b6de833e-54e30c919eba6553-01"
+}

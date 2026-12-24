@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 8,
+  "branch": "main",
+  "head": "e7dbbb2dca077867fa766b092b17b3dabf20c107",
+  "from": {
+    "agent": "bolt/the-kits-merges-check-its-specs",
+    "worktree": "pull/7",
+    "head": "bolt/the-kits-merges-check-its-specs"
+  },
+  "submitted": "2026-12-23T03:22:52Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "a67fe52dcac7c66ec1b971f16c66f111b2cef436",
+    "on": "2061d2a1b4f8fd444404d54ec19590e9edf397bd",
+    "submissions": [
+      8
+    ]
+  },
+  "result": "passed",
+  "landed_as": "5821ac7b60aee98cd4b82f5f6467347f78b5dae8",
+  "subject": "bolt/the-kits-merges-check-its-specs",
+  "under_test_ms": 196000,
+  "span": "00-c2f107e495dead30802ab350ac11de2d-b733df157ebb0c52-01"
+}
